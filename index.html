@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUNKEA | ТЕМНЫЙ КРУГ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap');
+
+        :root {
+            --bg: #050505;
+            --panel: #0d0d0d;
+            --border: #1a1a1a;
+            --text: #ffffff;
+            --text-dim: #555555;
+            --accent: #d1b894;
+            --danger: #900;
+            --radius: 16px;
+            --font: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: var(--font); 
+            overflow: hidden; 
+            height: 100vh;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .hidden { display: none !important; }
+
+        .modern-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            font-weight: 700;
+            font-family: var(--font);
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover { background: var(--accent); transform: scale(1.02); }
+        button.secondary { background: transparent; color: #fff; border: 1px solid var(--border); }
+        button.secondary:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
+
+        .screen { width: 100%; height: 100vh; display: flex; flex-direction: column; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .container.center { margin: auto; width: 90%; max-width: 420px; position: relative; z-index: 10; }
+
+        h1 { font-size: 2.4rem; letter-spacing: 6px; margin-bottom: 20px; font-weight: 700; text-align: center; color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.1); text-transform: uppercase; }
+        
+        .side-links {
+            position: absolute;
+            left: 40px;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .side-link {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            border-left: 2px solid transparent;
+            padding-left: 10px;
+        }
+        .side-link:hover { color: #fff; border-left-color: var(--accent); padding-left: 15px; }
+
+        .modal-blur {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-content {
+            max-width: 600px;
+            width: 90%;
+            color: #fff;
+            text-align: center;
+        }
+        .modal-content h2 { font-size: 2rem; letter-spacing: 10px; margin-bottom: 30px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .rule-item { margin-bottom: 15px; border-bottom: 1px solid #222; padding-bottom: 10px; }
+        .rule-item span { color: var(--accent); font-weight: 700; }
+
+        input[type="text"] { 
+            background: #000; 
+            border: 1px solid var(--border); 
+            color: var(--text); 
+            padding: 14px; 
+            width: 100%; 
+            margin-bottom: 12px; 
+            border-radius: var(--radius);
+            font-family: var(--font);
+            font-size: 0.8rem;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus { border-color: var(--text-dim); }
+
+        header { 
+            padding: 15px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid var(--border); 
+            background: rgba(5,5,5,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .main-layout { flex: 1; display: flex; padding: 30px; gap: 30px; }
+        
+        /* New 6x3 Grid for Game */
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 10px;
+            width: 450px;
+        }
+        .player-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 100px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            align-items: center;
+            padding: 5px 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .player-row.selected { border-color: var(--accent); background: rgba(209,184,148,0.05); }
+
+        .chat-header-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .chat-tab {
+            background: #111;
+            border: 1px solid #222;
+            padding: 4px 10px;
+            font-size: 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .chat-tab.active { border-color: var(--accent); color: var(--accent); }
+
+        /* Host Panel */
+        .host-panel {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 320px;
+            background: rgba(0,0,0,0.95);
+            border: 1px solid var(--accent);
+            padding: 25px;
+            z-index: 500;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .host-panel.collapsed {
+            width: 60px;
+            height: 60px;
+            padding: 15px;
+            cursor: pointer;
+        }
+        .host-panel.collapsed > *:not(.toggle-icon) { display: none; }
+        .toggle-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        .host-btn { width: 100%; margin-bottom: 8px; font-size: 0.75rem; padding: 12px; }
+
+        /* Game Center Animations */
+        .center-announcement {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--accent);
+            z-index: 2000;
+            pointer-events: none;
+            text-shadow: 0 0 30px rgba(209,184,148,0.5);
+        }
+
+        .timer-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 6rem;
+            font-weight: 900;
+            color: #fff;
+            z-index: 2000;
+            pointer-events: none;
+            animation: timerSwing 1s ease-in-out infinite;
+        }
+
+        @keyframes timerSwing {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); }
+            50% { transform: translate(-50%, -50%) rotate(3deg); }
+        }
+
+        @keyframes timerFadeOut {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -100%) scale(0.5); }
+        }
+
+        /* Dice Roll Animation */
+        .dice-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            z-index: 2000;
+        }
+
+        .dice {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #222, #000);
+            border: 3px solid var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #fff;
+            animation: diceRoll 2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes diceRoll {
+            0% { transform: rotate(0deg) translateY(-100px); }
+            50% { transform: rotate(720deg) translateY(20px); }
+            70% { transform: rotate(900deg) translateY(-10px); }
+            100% { transform: rotate(1080deg) translateY(0); }
+        }
+
+        .dice-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        /* Chat notification */
+        .chat-tab.has-notification::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        .chat-tab { position: relative; }
+
+        /* Player list with text */
+        .player-row {
+            display: grid;
+            grid-template-columns: 150px 1fr 120px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            align-items: center;
+            padding: 12px 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .player-row:hover { border-color: var(--text-dim); background: #141414; }
+        .player-row.active { border-color: var(--accent); box-shadow: 0 0 15px rgba(209,184,148,0.15); }
+        .player-row.dead { opacity: 0.3; filter: grayscale(1); }
+        
+        .row-avatar {
+            width: 40px; height: 40px; background: #000; border: 1px solid #222; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .row-name { font-weight: 700; font-size: 0.85rem; padding-left: 10px; letter-spacing: 1px; }
+        .row-status { font-size: 0.6rem; color: var(--text-dim); text-align: right; text-transform: uppercase; }
+
+        .chat-container { flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+        #chat-messages { flex: 1; overflow-y: auto; font-size: 0.8rem; padding-right: 10px; }
+        
+        .timer-badge { background: #000; border: 1px solid var(--border); padding: 5px 15px; border-radius: 2px; font-size: 1rem; color: var(--accent); font-weight: 700; }
+        
+        /* Lobby specific */
+        .lobby-center-text {
+            position: absolute;
+            left: 50%;
+            top: 18px;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+        .lobby-right-text {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-align: right;
+            margin-bottom: 5px;
+        }
+
+
+
+        /* Glitch effect for titles */
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--danger);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(62px, 9999px, 42px, 0); }
+            40% { clip: rect(16px, 9999px, 78px, 0); }
+            60% { clip: rect(58px, 9999px, 13px, 0); }
+            80% { clip: rect(85px, 9999px, 33px, 0); }
+            100% { clip: rect(4px, 9999px, 91px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            20% { clip: rect(30px, 9999px, 55px, 0); }
+            40% { clip: rect(12px, 9999px, 82px, 0); }
+            60% { clip: rect(72px, 9999px, 18px, 0); }
+            80% { clip: rect(45px, 9999px, 38px, 0); }
+            100% { clip: rect(15px, 9999px, 88px, 0); }
+        }
+
+        .screen { 
+            width: 100%; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .container.center { 
+            margin: auto; 
+            text-align: center; 
+            width: 90%;
+            max-width: 450px; 
+            padding: 40px;
+            background: rgba(13, 13, 13, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 { 
+            font-size: 4rem; 
+            letter-spacing: -2px; 
+            margin-bottom: 0.5rem; 
+            font-weight: 700;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .subtitle { 
+            font-size: 0.7rem; 
+            color: var(--text-dim); 
+            margin-bottom: 3rem; 
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        input[type="text"] { 
+            background: #000; 
+            border: 2px solid var(--border); 
+            color: var(--text); 
+            padding: 15px; 
+            width: 100%; 
+            margin-bottom: 15px; 
+            text-align: center; 
+            border-radius: var(--radius);
+            font-family: var(--font);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--text);
+        }
+
+        button { 
+            background: var(--text); 
+            color: var(--bg); 
+            border: none; 
+            padding: 15px; 
+            width: 100%; 
+            cursor: pointer; 
+            font-weight: 700;
+            font-family: var(--font);
+            text-transform: uppercase;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            filter: invert(1);
+        }
+
+        header { 
+            padding: 20px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid var(--border); 
+            background: var(--panel);
+            backdrop-filter: blur(20px);
+        }
+
+        .main-layout { flex: 1; display: flex; padding: 30px; gap: 30px; }
+        
+        .players-list-container { 
+            flex: 1; 
+            padding: 25px; 
+            overflow-y: auto;
+        }
+
+        .game-layout { flex: 1; display: flex; overflow: hidden; }
+        
+        .left-panel { flex: 2; position: relative; display: flex; align-items: center; justify-content: center; }
+        
+        .right-panel { 
+            flex: 1; 
+            border-left: 1px solid var(--border); 
+            display: flex; 
+            flex-direction: column; 
+            background: rgba(13, 13, 13, 0.5);
+        }
+
+        .circle-container { 
+            width: 550px; 
+            height: 550px; 
+            position: relative; 
+            border: 1px solid rgba(255,255,255,0.05); 
+            border-radius: 50%;
+            animation: rotate 60s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .player-node { 
+            position: absolute; 
+            width: 120px; 
+            text-align: center; 
+            transform: translate(-50%, -50%); 
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: counter-rotate 60s linear infinite;
+        }
+
+        @keyframes counter-rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(-360deg); }
+        }
+
+        .player-avatar { 
+            width: 70px; 
+            height: 70px; 
+            background: #000; 
+            border: 2px solid var(--border); 
+            margin: 0 auto 10px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-node.active .player-avatar { 
+            border-color: var(--accent); 
+            box-shadow: 0 0 30px rgba(255,255,255,0.2), inset 0 0 10px rgba(255,255,255,0.2);
+            transform: scale(1.2);
+        }
+        
+        /* Scanline effect */
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 9999;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .audio-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 20px;
+        }
+        .audio-bar {
+            width: 3px;
+            background: var(--accent);
+            animation: wave 1s infinite ease-in-out;
+        }
+        @keyframes wave {
+            0%, 100% { height: 5px; }
+            50% { height: 20px; }
+        }
+
+        .chat-container { flex: 2; display: flex; flex-direction: column; padding: 20px; }
+        
+        #chat-messages { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding-right: 10px;
+            scrollbar-width: thin;
+        }
+
+        .logs-container { 
+            flex: 1; 
+            padding: 20px; 
+            font-size: 0.7rem; 
+            color: var(--text-dim); 
+            overflow-y: auto; 
+            border-top: 1px solid var(--border);
+            background: rgba(0,0,0,0.3);
+        }
+
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); 
+            display: flex; align-items: center; justify-content: center; 
+            z-index: 1000; 
+            backdrop-filter: blur(5px);
+        }
+
+        .overlay-content { 
+            max-width: 500px;
+            width: 90%;
+            padding: 50px;
+        }
+
+        .role-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #000; 
+            display: flex; align-items: center; justify-content: center; 
+            z-index: 2000; 
+            animation: roleRevealAnim 4s forwards;
+        }
+
+        @keyframes roleRevealAnim { 
+            0% { opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } 
+        }
+
+        .timer-badge {
+            background: #000;
+            border: 1px solid var(--border);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .player-status-tag {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* Message styling */
+        .msg {
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .msg-sender { color: var(--text-dim); font-weight: 700; margin-right: 8px; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <!-- Screen: Landing -->
+        <div id="screen-join" class="screen">
+            <div class="side-links">
+                <div class="side-link" onclick="showModal('roles')">ИНДЕКС</div>
+                <div class="side-link" onclick="showModal('rules')">ПРАВИЛА</div>
+            </div>
+            
+            <div class="container center modern-box" style="backdrop-filter: blur(20px); background: rgba(13, 13, 13, 0.7);">
+                <h1>MAFIA</h1>
+                <div class="form">
+                    <input type="text" id="nickname" placeholder="ИМЯ" autocomplete="off">
+                    <button id="btn-create">ОТКРЫТЬ КВАРТАЛ (ВЕДУЩИЙ)</button>
+                    <div style="margin: 15px 0; text-align: center; color: #333; font-size: 0.6rem; letter-spacing: 2px;">ИЛИ</div>
+                    <input type="text" id="room-code" placeholder="КОД КВАРТАЛА" autocomplete="off">
+                    <button id="btn-join" class="secondary">ПРИСОЕДИНИТЬСЯ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-container" class="modal-blur hidden" onclick="closeModal()">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div id="modal-rules" class="hidden">
+                    <h2>ПРАВИЛА ИГРЫ</h2>
+                    <div class="rule-item"><span>ДЕНЬ:</span> Все игроки обсуждают, кто может быть Мафией. Голосование в конце дня.</div>
+                    <div class="rule-item"><span>НОЧЬ:</span> Мафия выбирает жертву. Доктор спасает. Комиссар проверяет. Шериф действует.</div>
+                    <div class="rule-item"><span>ПОБЕДА МАФИИ:</span> Когда мафии становится больше или равно мирным.</div>
+                    <div class="rule-item"><span>ПОБЕДА ГОРОДА:</span> Когда вся Мафия устранена.</div>
+                    <div class="rule-item"><span>ОМЕРТА:</span> Мертвые не говорят и не пишут.</div>
+                    <div class="rule-item"><span>ВЕДУЩИЙ:</span> Координирует игру в голосовом чате Discord, управляет фазами.</div>
+                    <div class="rule-item"><span>ПРИВАТНЫЕ ЧАТЫ:</span> Нажми на игрока слева, чтобы открыть личный чат.</div>
+                </div>
+                <div id="modal-roles" class="hidden">
+                    <h2>ИНДЕКС</h2>
+                    <div class="rule-item"><span>МАФИЯ:</span> Убивает ночью. Цель — захватить город. Знают друг друга.</div>
+                    <div class="rule-item"><span>МИРНЫЙ:</span> Обычный житель. Голосует днем. Цель — найти всю Мафию.</div>
+                    <div class="rule-item"><span>ДОКТОР:</span> Может спасти одного игрока ночью (включая себя). Не может лечить одного дважды подряд.</div>
+                    <div class="rule-item"><span>КОМИССАР:</span> Проверяет роль игрока ночью. Узнает у Ведущего, Мафия это или нет.</div>
+                    <div class="rule-item"><span>ШЕРИФ:</span> Имеет один выстрел за игру. Может убить подозреваемого ночью.</div>
+                    <div class="rule-item"><span>ВЕДУЩИЙ:</span> Не играет. Управляет игрой: смена дня/ночи, распределение ролей, кубик.</div>
+                </div>
+                <button class="secondary" onclick="closeModal()" style="margin-top: 20px;">ЗАКРЫТЬ</button>
+            </div>
+        </div>
+
+        <!-- Screen: Lobby -->
+        <div id="screen-lobby" class="screen hidden">
+            <header>
+                <div style="font-size: 1rem; letter-spacing: 2px;">УЗЕЛ: <span id="display-code" style="color: var(--accent); font-weight: 700;"></span></div>
+                <div style="font-size: 1.2rem; letter-spacing: 6px; color: var(--accent);">ГОТОВЬТЕСЬ!</div>
+                <div style="background: #000; padding: 8px 20px; border-radius: 50px; font-size: 0.9rem;">ЛОББИ</div>
+            </header>
+            <div class="main-layout">
+                <div class="players-list-container modern-box" style="flex: 2;">
+                    <h3 style="margin-bottom: 20px; font-size: 1rem; color: var(--text-dim); letter-spacing: 2px;">СОСТАВ СИНДИКАТА</h3>
+                    <ul id="players-list" style="list-style: none;"></ul>
+                </div>
+                <div class="lobby-controls" style="width: 320px; display: flex; flex-direction: column; gap: 15px;">
+                    <div class="modern-box" style="font-size: 0.85rem; color: var(--text-dim); line-height: 1.8; padding: 25px;">
+                        Минимум 3 игрока. Максимум 6.
+                        <button id="btn-leave-guest" class="danger" style="width: 100%; margin-top: 20px; padding: 10px;">ВЫЙТИ</button>
+                    </div>
+                    
+                    <div id="host-controls" class="hidden" style="background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+                        <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 12px; text-align: center; letter-spacing: 1px;">ДОБАВИТЬ AI ИГРОКОВ</p>
+                        <button onclick="addBot('ease')" class="secondary" style="width: 100%; margin-bottom: 8px;">НОВИЧОК</button>
+                        <button onclick="addBot('medium')" class="secondary" style="width: 100%; margin-bottom: 8px;">СОЛДАТ</button>
+                        <button onclick="addBot('hard')" class="secondary" style="width: 100%;">КАПО</button>
+                    </div>
+                    
+                    <button id="btn-start" class="hidden" style="padding: 18px; font-size: 0.9rem;">НАЧАТЬ ИГРУ</button>
+                    <button id="btn-leave-host" class="danger hidden" style="padding: 12px;">ВЫЙТИ ИЗ ЛОББИ</button>
+                    <p id="wait-message" style="text-align: center; font-size: 0.75rem; color: #444;">ОЖИДАНИЕ ХОСТА...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen: Game -->
+        <div id="screen-game" class="screen hidden">
+            <header>
+                <div style="font-size: 0.7rem; color: var(--text-dim);">MAFIA II ENGINE // <span id="game-display-code"></span></div>
+                <div id="game-phase" style="font-weight: 700; letter-spacing: 5px; color: var(--accent);">ПОДГОТОВКА</div>
+                <div id="game-timer" class="timer-badge">--</div>
+            </header>
+            <div class="game-layout">
+                <div class="left-panel" style="justify-content: flex-start; padding-left: 50px;">
+                    <div id="players-grid" class="game-grid"></div>
+                </div>
+                <div class="right-panel">
+                    <div class="chat-container">
+                        <div id="chat-tabs" class="chat-header-tabs">
+                            <div class="chat-tab active" onclick="selectChat('public')">ОБЩИЙ</div>
+                        </div>
+                        <div id="chat-messages"></div>
+                        <div style="margin-top: 15px;">
+                            <input type="text" id="chat-input" placeholder="НАПИСАТЬ..." style="text-align: left; border-color: #222;">
+                        </div>
+                    </div>
+                    <div class="logs-container" id="game-logs"></div>
+                </div>
+            </div>
+            
+            <!-- Host Controls (Only for Host) -->
+            <div id="host-panel" class="host-panel hidden">
+                <div class="toggle-icon" onclick="toggleHostPanel()">⚙️</div>
+                <h3 style="font-size: 0.9rem; color: var(--accent); margin-bottom: 20px; text-align: center; letter-spacing: 2px;">ПАНЕЛЬ ВЕДУЩЕГО</h3>
+                
+                <div style="margin-bottom: 15px;">
+                    <p style="font-size: 0.7rem; color: var(--text-dim); margin-bottom: 8px;">ФАЗЫ ИГРЫ</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button class="host-btn" onclick="setPhase('NIGHT')">🌙 НОЧЬ</button>
+                        <button class="host-btn" onclick="setPhase('DAY')">☀️ ДЕНЬ</button>
+                        <button class="host-btn" onclick="setPhase('VOTING')" style="grid-column: 1 / -1;">🗳 ГОЛОСОВАНИЕ</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <p style="font-size: 0.7rem; color: var(--text-dim); margin-bottom: 8px;">ТАЙМЕРЫ</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+                        <button class="host-btn secondary" onclick="startTimer(15)">15с</button>
+                        <button class="host-btn secondary" onclick="startTimer(30)">30с</button>
+                        <button class="host-btn secondary" onclick="startTimer(60)">60с</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <p style="font-size: 0.7rem; color: var(--text-dim); margin-bottom: 8px;">ИНСТРУМЕНТЫ</p>
+                    <button class="host-btn" onclick="rollDice()">🎲 БРОСИТЬ КУБИК</button>
+                    <button class="host-btn secondary" onclick="assignAutoRoles()">🎭 РАНДОМ РОЛИ</button>
+                </div>
+            </div>
+
+            <!-- Center Game Announcements -->
+            <div id="center-announcement" class="center-announcement hidden"></div>
+            <div id="dice-animation" class="dice-container hidden">
+                <div class="dice" id="dice-face"></div>
+            </div>
+            <div id="timer-display" class="timer-display hidden"></div>
+
+            <!-- Interaction Overlay -->
+            <div id="action-overlay" class="overlay hidden">
+                <div class="overlay-content brutal-box">
+                    <h2 id="overlay-title" style="text-transform: uppercase; letter-spacing: 5px; margin-bottom: 10px;"></h2>
+                    <p id="overlay-desc" style="margin-bottom: 30px; color: var(--text-dim); font-size: 0.9rem;"></p>
+                    
+                    <div id="call-status" class="hidden" style="margin-bottom: 20px;">
+                        <div class="audio-wave">
+                            <div class="audio-bar" style="animation-delay: 0.1s"></div>
+                            <div class="audio-bar" style="animation-delay: 0.2s"></div>
+                            <div class="audio-bar" style="animation-delay: 0.3s"></div>
+                            <div class="audio-bar" style="animation-delay: 0.4s"></div>
+                            <div class="audio-bar" style="animation-delay: 0.5s"></div>
+                        </div>
+                    </div>
+                    <div id="text-fallback" class="hidden">
+                        <input type="text" id="phrase-input" placeholder="ВВЕДИТЕ ДАННЫЕ...">
+                        <button id="btn-submit-phrase" class="brutal-box">ОТПРАВИТЬ В КАНАЛ</button>
+                    </div>
+
+                    <div id="killer-ui" class="hidden">
+                        <div id="killer-targets" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
+                    </div>
+
+                    <div id="voting-ui" class="hidden">
+                        <div id="voting-targets" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Reveal -->
+            <div id="role-reveal" class="role-overlay hidden">
+                <div style="text-align: center;">
+                    <h1 id="assigned-role" style="font-size: 5rem;"></h1>
+                    <p id="role-desc" style="letter-spacing: 5px; color: var(--text-dim);"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen: GameOver -->
+        <div id="screen-gameover" class="screen hidden">
+            <div class="container center brutal-box">
+                <h1 id="winner-text" style="font-size: 3rem; margin-bottom: 20px;"></h1>
+                <p style="color: var(--text-dim); margin-bottom: 40px;">МАНЬЯК: <span id="killer-reveal" style="color: var(--text); font-weight: 700;"></span></p>
+                <button onclick="location.reload()" class="brutal-box">ВЕРНУТЬСЯ В ГЛАВНОЕ МЕНЮ</button>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

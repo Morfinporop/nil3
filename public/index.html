@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUNKEA | Социальная Дедукция</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Landing / Join Screen -->
+        <div id="screen-join" class="screen">
+            <div class="container center">
+                <h1 class="glitch">BUNKEA</h1>
+                <p class="subtitle">ТЕМНЫЙ КРУГ ПОДОЗРЕНИЙ</p>
+                <div class="input-group">
+                    <input type="text" id="nickname" placeholder="ВАШЕ ИМЯ" maxlength="15">
+                </div>
+                <div class="actions">
+                    <button id="btn-create">СОЗДАТЬ КОМНАТУ</button>
+                    <div class="separator">ИЛИ</div>
+                    <input type="text" id="room-code" placeholder="КОД КОМНАТЫ" maxlength="6">
+                    <button id="btn-join">ВОЙТИ</button>
+                </div>
+                <div class="rules-preview">
+                    <p>Один из вас — маньяк. Передавайте сообщения по кругу. Найдите того, кто лжет.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lobby Screen -->
+        <div id="screen-lobby" class="screen hidden">
+            <header>
+                <div class="room-info">КОД: <span id="display-code"></span></div>
+                <div class="game-status">ЛОББИ</div>
+            </header>
+            <div class="main-layout">
+                <div class="players-list-container">
+                    <h3>ИГРОКИ</h3>
+                    <ul id="players-list"></ul>
+                </div>
+                <div class="lobby-controls">
+                    <button id="btn-start" class="hidden">НАЧАТЬ ИГРУ</button>
+                    <p id="wait-message">Ожидание хоста...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="screen-game" class="screen hidden">
+            <header>
+                <div class="room-info">КОД: <span id="game-display-code"></span></div>
+                <div id="game-phase" class="phase-indicator">ПОДГОТОВКА</div>
+                <div id="game-timer" class="timer">--</div>
+            </header>
+
+            <div class="game-layout">
+                <div class="left-panel">
+                    <div id="players-circle" class="circle-container">
+                        <!-- Players will be positioned here -->
+                    </div>
+                </div>
+
+                <div class="right-panel">
+                    <div class="chat-container">
+                        <div id="chat-messages"></div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="ОБСУЖДЕНИЕ...">
+                        </div>
+                    </div>
+                    <div class="logs-container">
+                        <div id="game-logs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="action-overlay" class="overlay hidden">
+                <div class="overlay-content">
+                    <h2 id="overlay-title">ПРИВАТНЫЙ ЗВОНОК</h2>
+                    <p id="overlay-desc">Передайте сообщение следующему игроку</p>
+                    <div id="call-ui" class="hidden">
+                        <div class="audio-pulse"></div>
+                        <p id="call-partner"></p>
+                    </div>
+                    <div id="text-fallback" class="hidden">
+                        <input type="text" id="phrase-input" placeholder="ВВЕДИТЕ ФРАЗУ">
+                        <button id="btn-submit-phrase">ОТПРАВИТЬ</button>
+                    </div>
+                    <div id="killer-ui" class="hidden">
+                        <h3>ВЫБЕРИТЕ ЖЕРТВУ</h3>
+                        <div id="killer-targets"></div>
+                    </div>
+                    <div id="voting-ui" class="hidden">
+                        <h3>ГОЛОСОВАНИЕ</h3>
+                        <div id="voting-targets"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="role-reveal" class="role-overlay hidden">
+                <div class="role-card">
+                    <h1 id="assigned-role">МИРНЫЙ</h1>
+                    <p id="role-desc">Найдите маньяка, пока не поздно.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="screen-gameover" class="screen hidden">
+            <div class="container center">
+                <h1 id="winner-text">ПОБЕДА МИРНЫХ</h1>
+                <div class="stats">
+                    <p>Маньяк был: <span id="killer-reveal"></span></p>
+                </div>
+                <button id="btn-restart">ВЕРНУТЬСЯ В ЛОББИ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
